@@ -1,0 +1,2 @@
+# o disco do nó vai encher em menos de 4 horas, a julgar pela última hora de uso
+predict_linear(node_filesystem_avail_bytes{mountpoint="/"}[1h], 4 * 3600) < 0

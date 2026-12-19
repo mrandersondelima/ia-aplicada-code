@@ -1,0 +1,1 @@
+{"messages":[{"role":"system","content":"Extraia os campos da mensagem do cliente e responda apenas com JSON."},{"role":"user","content":"Meu pedido 4521 não chegou e preciso hoje!"},{"role":"assistant","content":"{\"tipo\":\"entrega\",\"pedido\":\"4521\",\"urgencia\":\"alta\"}"}]}

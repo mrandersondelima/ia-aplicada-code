@@ -1,0 +1,3 @@
+{ "nome": "Bug crítico: plantão", "gatilho": "ticket-criado",
+  "condicoes": [ { "campo": "tipo", "operador": "igual", "valor": "bug" }, { "campo": "prioridade", "operador": "igual", "valor": "crítica" } ],
+  "acoes": [ { "tipo": "avisar", "canal": "#plantao", "mensagem": "Bug crítico criado" }, { "tipo": "atribuir", "pessoa": "Diego" } ] }

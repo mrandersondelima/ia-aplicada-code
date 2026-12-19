@@ -1,0 +1,2 @@
+{ "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+  "params": { "name": "buscar-cliente", "arguments": { "email": "maria@exemplo.com" } } }

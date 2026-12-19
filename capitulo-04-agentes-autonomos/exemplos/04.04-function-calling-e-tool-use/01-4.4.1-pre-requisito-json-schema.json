@@ -1,0 +1,6 @@
+{ "type": "object",
+  "properties": {
+    "cidade": { "type": "string", "description": "Nome da cidade, ex.: Fortaleza" },
+    "unidade": { "type": "string", "enum": ["c", "f"], "default": "c" }
+  },
+  "required": ["cidade"] }

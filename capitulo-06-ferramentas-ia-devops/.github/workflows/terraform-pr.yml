@@ -1,0 +1,22 @@
+# .github/workflows/terraform-pr.yml
+name: terraform-pr
+on: { pull_request: { paths: ['infra/**'] } }
+permissions: { id-token: write, contents: read, pull-requests: write }   # OIDC: sem chaves de longa duração
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: infra } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:   # papel SOMENTE LEITURA para o plan
+          role-to-assume: ${{ secrets.AWS_ROLE_PLAN }}
+          aws-region: us-east-1
+      - run: terraform fmt -check -recursive
+      - run: terraform init -input=false
+      - run: terraform validate
+      - run: terraform plan -input=false -out=plano.bin
+      - run: terraform show -json plano.bin > plano.json
+      - run: opa eval --fail-defined -i plano.json -d ../politicas "data.terraform.governanca.deny[_]"
+      - run: npx tsx ../ferramentas/comentar-plano.ts plano.json   # resumo determinístico + comentário do revisor de IA

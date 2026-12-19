@@ -1,0 +1,25 @@
+<!-- web/index.html -->
+<!doctype html>
+<meta charset="utf-8">
+<title>Helpdesk</title>
+<h1>Meus chamados</h1>
+<pre id="lista">carregando...</pre>
+<form id="f">
+  <input name="titulo" placeholder="Título" required minlength="5">
+  <input name="descricao" placeholder="Descrição" required minlength="5">
+  <select name="prioridade"><option>baixa</option><option selected>media</option><option>alta</option></select>
+  <button>Abrir chamado</button>
+</form>
+<script>
+async function carregar() {
+  const r = await fetch('/api/chamados'); const j = await r.json();
+  document.getElementById('lista').textContent = j.texto;
+}
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target));
+  await fetch('/api/chamados', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+  e.target.reset(); carregar();
+});
+carregar();
+</script>

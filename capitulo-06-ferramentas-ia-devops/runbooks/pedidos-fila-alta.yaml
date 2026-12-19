@@ -1,0 +1,18 @@
+# runbooks/pedidos-fila-alta.yaml
+id: pedidos-fila-alta
+gatilho: { alerta: PedidosFilaAlta }
+passos:
+  - id: workers
+    descricao: Verificar se os workers estão saudáveis
+    tipo: leitura
+    comando: [kubectl, -n, loja, get, pods, -l, app=pedidos-worker, -o, json]
+    esperado: todos Running e prontos
+  - id: erros
+    descricao: Ler os últimos erros do worker
+    tipo: leitura
+    comando: [kubectl, -n, loja, logs, deploy/pedidos-worker, --tail=100]
+  - id: rollback
+    descricao: Reverter para a versão anterior
+    tipo: escrita
+    condicao: workers em CrashLoopBackOff e deploy nas últimas 2 horas
+    acao: { acao: rollback, app: pedidos, ambiente: prod }

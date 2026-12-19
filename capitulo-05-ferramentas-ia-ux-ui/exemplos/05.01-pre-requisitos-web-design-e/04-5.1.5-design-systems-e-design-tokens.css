@@ -1,0 +1,6 @@
+:root {
+  --cor-primaria: #1a56db;  --cor-texto: #111827;  --cor-fundo: #ffffff;
+  --espaco-1: .25rem; --espaco-2: .5rem; --espaco-3: 1rem; --espaco-4: 1.5rem;
+  --raio: .5rem;  --fonte: system-ui, sans-serif;
+}
+.btn { background: var(--cor-primaria); color: #fff; padding: var(--espaco-2) var(--espaco-3); border-radius: var(--raio); }

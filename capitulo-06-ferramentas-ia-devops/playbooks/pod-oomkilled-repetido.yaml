@@ -1,0 +1,14 @@
+# playbooks/pod-oomkilled-repetido.yaml
+id: pod-oomkilled-repetido
+alerta: PodOOMKilledRepetido
+nivel: 1                       # 1 = automático; 2 = com aprovação; 3 = apenas diagnóstico
+escopo: { ambientes: [dev, staging], namespaces_proibidos: [kube-system, pagamentos] }
+limites: { maxExecucoesPorHora: 2, maxExecucoesPorDia: 5 }
+precondicoes:
+  - { tipo: replicas_prontas_minimas, valor: 2 }
+  - { tipo: sem_incidente_aberto }
+  - { tipo: fora_de_congelamento }
+mitigacao:
+  - { acao: reiniciar_pod, alvo: pod_do_alerta }
+validacao: { metrica: 'sum(increase(kube_pod_container_status_restarts_total{pod="{pod}"}[10m]))', esperado: '== 0', janelaMin: 10 }
+se_falhar: [{ acao: abrir_incidente, severidade: SEV3 }, { acao: notificar, canal: '#plantao' }]

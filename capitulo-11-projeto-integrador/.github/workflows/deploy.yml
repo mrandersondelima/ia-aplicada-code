@@ -1,0 +1,34 @@
+# .github/workflows/deploy.yml (esqueleto: adapte à sua plataforma)
+name: deploy
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write   # autenticação federada (OIDC) com a nuvem, sem chaves de longa duração
+
+jobs:
+  homologacao:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    environment: homologacao
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir e publicar imagem
+        run: echo "docker build -t registro/baseviva:${{ github.sha }} . && docker push ..."
+      - name: Migrar banco
+        run: echo "npm run migrar"   # usa segredo do ambiente 'homologacao'
+      - name: Implantar
+        run: echo "comando de implantação da sua plataforma"
+      - name: Teste de fumaça
+        run: echo "curl -fsS https://homologacao.exemplo.com/healthz"
+
+  producao:
+    needs: homologacao
+    runs-on: ubuntu-latest
+    environment: producao   # configure revisores obrigatórios neste ambiente
+    steps:
+      - run: echo "mesma sequência, com a mesma imagem (mesmo hash) aprovada em homologação"

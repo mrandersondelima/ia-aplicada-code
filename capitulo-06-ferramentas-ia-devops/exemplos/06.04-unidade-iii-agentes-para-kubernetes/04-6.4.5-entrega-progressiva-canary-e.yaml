@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata: { name: api, namespace: loja }
+spec:
+  replicas: 5
+  selector: { matchLabels: { app.kubernetes.io/name: api } }
+  template: { /* mesmo template do Deployment */ }
+  strategy:
+    canary:
+      steps:
+        - setWeight: 20
+        - pause: { duration: 5m }
+        - analysis: { templates: [{ templateName: taxa-sucesso }] }
+        - setWeight: 50
+        - pause: { duration: 5m }
+        - analysis: { templates: [{ templateName: taxa-sucesso }] }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata: { name: taxa-sucesso, namespace: loja }
+spec:
+  metrics:
+    - name: sucesso
+      interval: 1m
+      count: 5
+      failureLimit: 1
+      successCondition: result[0] >= 0.99
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: |
+            sum(rate(http_requests_total{app="api",status!~"5.."}[2m]))
+            / sum(rate(http_requests_total{app="api"}[2m]))

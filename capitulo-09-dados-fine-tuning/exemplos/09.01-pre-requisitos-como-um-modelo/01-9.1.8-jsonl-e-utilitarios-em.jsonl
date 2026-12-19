@@ -1,0 +1,1 @@
+{"messages":[{"role":"system","content":"Você extrai dados de mensagens."},{"role":"user","content":"Meu pedido 4521 não chegou!"},{"role":"assistant","content":"{\"tipo\":\"entrega\",\"pedido\":\"4521\",\"urgencia\":\"alta\"}"}]}

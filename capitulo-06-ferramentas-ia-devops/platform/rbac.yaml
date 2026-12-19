@@ -1,0 +1,40 @@
+# platform/rbac.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: copilot-leitor, namespace: plataforma }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: { name: copilot-leitor }
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events, services, endpoints, nodes, namespaces]
+    verbs: [get, list, watch]
+  - apiGroups: ["apps", "argoproj.io"]
+    resources: [deployments, replicasets, statefulsets, rollouts]
+    verbs: [get, list, watch]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: [pods, nodes]
+    verbs: [get, list]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: copilot-executor, namespace: plataforma }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: copilot-executor, namespace: loja }          # apenas o namespace da aplicação
+rules:
+  - apiGroups: ["apps"]
+    resources: [deployments, deployments/scale]
+    verbs: [get, patch]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [delete]                                              # reiniciar pod = apagar o pod (o controlador recria)
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: copilot-executor, namespace: loja }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: copilot-executor }
+subjects: [{ kind: ServiceAccount, name: copilot-executor, namespace: plataforma }]
+# (acrescente o ClusterRoleBinding do leitor; confira com `kubectl auth can-i --as=system:serviceaccount:plataforma:copilot-executor delete namespaces`: deve ser "no")
